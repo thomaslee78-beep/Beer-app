@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#17130f" />
+  <title>Beer Journal</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <style>
+    :root{
+      --bg:#17130f; --panel:#241d16; --panel2:#30261c; --text:#fff8ee;
+      --muted:#cbbba7; --accent:#e8a83e; --line:#4c3a29; --danger:#ff8f7f;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:linear-gradient(180deg,#17130f,#21180f);color:var(--text);
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    .wrap{max-width:720px;margin:auto;padding:20px 16px 90px}
+    h1{font-size:30px;margin:10px 0 4px}
+    .sub{color:var(--muted);margin-bottom:18px}
+    .card{background:rgba(36,29,22,.96);border:1px solid var(--line);border-radius:20px;
+      padding:16px;margin:14px 0;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+    label{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}
+    input,select,textarea,button{font:inherit}
+    input,select,textarea{width:100%;background:#15110d;color:var(--text);border:1px solid var(--line);
+      border-radius:12px;padding:12px}
+    textarea{min-height:76px;resize:vertical}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .photo{width:100%;aspect-ratio:4/3;background:#15110d;border:1px dashed #6f573e;border-radius:16px;
+      display:grid;place-items:center;overflow:hidden;color:var(--muted);text-align:center;padding:14px}
+    .photo img{width:100%;height:100%;object-fit:cover}
+    .btn{width:100%;border:0;border-radius:14px;padding:13px 16px;font-weight:700;cursor:pointer}
+    .primary{background:var(--accent);color:#241707}
+    .secondary{background:#3a2c20;color:var(--text);border:1px solid var(--line)}
+    .danger{background:#4a211c;color:#ffd8d2}
+    .rangeRow{display:flex;align-items:center;gap:12px}
+    .rangeRow input{padding:0}
+    .badge{min-width:46px;text-align:center;background:#3a2c20;border-radius:999px;padding:7px 10px;font-weight:700}
+    .notice{font-size:12px;line-height:1.45;color:#dbcdbd;background:#1b160f;border-left:3px solid var(--accent);
+      padding:10px 12px;border-radius:8px;margin-top:12px}
+    .entry{border-top:1px solid var(--line);padding:14px 0}
+    .entry:first-child{border-top:0}
+    .entryHead{display:flex;justify-content:space-between;gap:12px}
+    .entryTitle{font-weight:800}
+    .entryMeta{font-size:13px;color:var(--muted);margin-top:3px}
+    .thumb{width:64px;height:64px;border-radius:12px;object-fit:cover;background:#15110d}
+    .empty{color:var(--muted);padding:10px 0}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+    .stat{background:#1a140f;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+    .stat b{display:block;font-size:20px}
+    .stat span{font-size:11px;color:var(--muted)}
+    @media(max-width:520px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr 1fr}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🍺 Beer Journal</h1>
+  <div class="sub">Track what you drank, how it felt, and how much facial redness you noticed.</div>
+
+  <div class="card">
+    <div id="photoBox" class="photo">Take a photo of the bottle, can, or tap list.</div>
+    <label>Photo</label>
+    <input id="photo" type="file" accept="image/*" capture="environment" />
+
+    <div class="grid">
+      <div>
+        <label>Beer name</label>
+        <input id="beer" placeholder="e.g. Pliny the Elder" />
+      </div>
+      <div>
+        <label>Brewery</label>
+        <input id="brewery" placeholder="Optional" />
+      </div>
+    </div>
+
+    <div class="grid">
+      <div>
+        <label>ABV (%)</label>
+        <input id="abv" inputmode="decimal" type="number" min="0" max="30" step=".1" placeholder="e.g. 7.0" />
+      </div>
+      <div>
+        <label>Serving size (oz)</label>
+        <input id="ounces" inputmode="decimal" type="number" min="0" max="64" step=".1" value="12" />
+      </div>
+    </div>
+
+    <label>Date & time</label>
+    <input id="when" type="datetime-local" />
+
+    <label>How strong did the effects feel? <span id="effectText">0 — none</span></label>
+    <div class="rangeRow">
+      <input id="effects" type="range" min="0" max="5" value="0" />
+      <div class="badge" id="effectsBadge">0/5</div>
+    </div>
+
+    <label>Facial redness / flushing <span id="redText">0 — none</span></label>
+    <div class="rangeRow">
+      <input id="redness" type="range" min="0" max="5" value="0" />
+      <div class="badge" id="redBadge">0/5</div>
+    </div>
+
+    <label>Notes</label>
+    <textarea id="notes" placeholder="Taste, food eaten, how quickly you drank it, symptoms, etc."></textarea>
+
+    <div class="notice">
+      This journal records subjective effects only. Feeling “fine” or having little facial redness does not establish a safe blood-alcohol level.
+      If flushing is strong or comes with pounding heartbeat, dizziness, nausea, breathing difficulty, or other concerning symptoms, stop drinking and seek appropriate medical help.
+    </div>
+
+    <div style="height:12px"></div>
+    <button class="btn primary" id="save">Save entry</button>
+  </div>
+
+  <div class="card">
+    <div class="entryHead">
+      <div>
+        <div class="entryTitle">Your history</div>
+        <div class="entryMeta">Saved on this device</div>
+      </div>
+      <button class="btn secondary" id="export" style="width:auto;padding:9px 12px">Export</button>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="countStat">0</b><span>entries</span></div>
+      <div class="stat"><b id="avgAbv">—</b><span>avg ABV</span></div>
+      <div class="stat"><b id="avgRed">—</b><span>avg redness</span></div>
+    </div>
+    <div id="history"></div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let photoData = "";
+const effectLabels = ["none","very mild","mild","moderate","strong","very strong"];
+const redLabels = ["none","slight","noticeable","moderate","strong","very strong"];
+
+function setNow(){
+  const d = new Date();
+  d.setMinutes(d.getMinutes()-d.getTimezoneOffset());
+  $("when").value = d.toISOString().slice(0,16);
+}
+setNow();
+
+$("effects").oninput = e => {
+  const v=+e.target.value; $("effectsBadge").textContent=v+"/5"; $("effectText").textContent=`${v} — ${effectLabels[v]}`;
+};
+$("redness").oninput = e => {
+  const v=+e.target.value; $("redBadge").textContent=v+"/5"; $("redText").textContent=`${v} — ${redLabels[v]}`;
+};
+
+$("photo").addEventListener("change", e=>{
+  const file=e.target.files[0]; if(!file) return;
+  const reader=new FileReader();
+  reader.onload=()=>{
+    photoData=reader.result;
+    $("photoBox").innerHTML=`<img src="${photoData}" alt="Beer photo">`;
+  };
+  reader.readAsDataURL(file);
+});
+
+function load(){ return JSON.parse(localStorage.getItem("beerJournalEntries")||"[]"); }
+function store(entries){ localStorage.setItem("beerJournalEntries",JSON.stringify(entries)); }
+
+function standardDrinks(oz,abv){
+  // US standard drink ~= 0.6 fl oz pure ethanol
+  if(!oz || !abv) return null;
+  return (oz*(abv/100)/0.6);
+}
+
+function render(){
+  const entries=load().sort((a,b)=>new Date(b.when)-new Date(a.when));
+  $("countStat").textContent=entries.length;
+  const abvs=entries.map(x=>+x.abv).filter(Number.isFinite).filter(x=>x>0);
+  $("avgAbv").textContent=abvs.length?(abvs.reduce((a,b)=>a+b,0)/abvs.length).toFixed(1)+"%":"—";
+  const reds=entries.map(x=>+x.redness).filter(Number.isFinite);
+  $("avgRed").textContent=reds.length?(reds.reduce((a,b)=>a+b,0)/reds.length).toFixed(1)+"/5":"—";
+  if(!entries.length){ $("history").innerHTML='<div class="empty">No entries yet.</div>'; return; }
+  $("history").innerHTML=entries.map(x=>{
+    const sd=standardDrinks(+x.ounces,+x.abv);
+    return `<div class="entry">
+      <div class="entryHead">
+        <div>
+          <div class="entryTitle">${escapeHtml(x.beer||"Unnamed beer")}</div>
+          <div class="entryMeta">${escapeHtml(x.brewery||"")} ${x.abv?`• ${x.abv}% ABV`:""} ${x.ounces?`• ${x.ounces} oz`:""}</div>
+          <div class="entryMeta">${new Date(x.when).toLocaleString()} • effects ${x.effects}/5 • redness ${x.redness}/5${sd?` • ~${sd.toFixed(1)} standard drinks`:""}</div>
+          ${x.notes?`<div class="entryMeta" style="margin-top:7px">${escapeHtml(x.notes)}</div>`:""}
+        </div>
+        ${x.photo?`<img class="thumb" src="${x.photo}" alt="">`:""}
+      </div>
+      <button class="btn danger" onclick="removeEntry('${x.id}')" style="margin-top:10px;padding:8px 10px;width:auto">Delete</button>
+    </div>`;
+  }).join("");
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]));}
+window.removeEntry=id=>{const e=load().filter(x=>x.id!==id);store(e);render();};
+
+$("save").onclick=()=>{
+  const entry={
+    id:crypto.randomUUID(),
+    beer:$("beer").value.trim(),
+    brewery:$("brewery").value.trim(),
+    abv:$("abv").value,
+    ounces:$("ounces").value,
+    when:$("when").value || new Date().toISOString(),
+    effects:+$("effects").value,
+    redness:+$("redness").value,
+    notes:$("notes").value.trim(),
+    photo:photoData
+  };
+  const entries=load(); entries.push(entry); store(entries);
+  $("beer").value=""; $("brewery").value=""; $("abv").value=""; $("ounces").value="12";
+  $("effects").value=0; $("redness").value=0; $("notes").value=""; $("photo").value="";
+  photoData=""; $("photoBox").textContent="Take a photo of the bottle, can, or tap list.";
+  $("effects").dispatchEvent(new Event("input")); $("redness").dispatchEvent(new Event("input")); setNow(); render();
+};
+
+$("export").onclick=()=>{
+  const blob=new Blob([JSON.stringify(load(),null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob); const a=document.createElement("a");
+  a.href=url;a.download="beer-journal-export.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+
+if("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(()=>{});
+render();
+</script>
+</body>
+</html>
